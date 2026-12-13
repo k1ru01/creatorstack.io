@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreatorStack.io — Pro Creator Studio & AI Directory</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          obsidian: '#09090b',
+          surface: '#111115',
+          card: '#15151b',
+        }
+      }
+    }
+  }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    background-color: #09090b;
+    color: #f4f4f5;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Ambient Grid & Glow */
+  .bg-grid {
+    background-size: 48px 48px;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  }
+
+  /* Pro Glassmorphic Card */
+  .pro-glass {
+    background: linear-gradient(145deg, rgba(24, 24, 32, 0.86), rgba(12, 12, 16, 0.94));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Animated Pro Border */
+  @keyframes borderShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .pro-border-wrap {
+    position: relative;
+    border-radius: 24px;
+    padding: 1.5px;
+    background: linear-gradient(120deg, rgba(168, 85, 247, 0.55), rgba(56, 189, 248, 0.35), rgba(244, 244, 245, 0.25), rgba(168, 85, 247, 0.55));
+    background-size: 280% 280%;
+    animation: borderShift 8s ease infinite;
+    box-shadow: 0 25px 70px -20px rgba(139, 92, 246, 0.28);
+  }
+
+  .pro-input {
+    background: rgba(9, 9, 12, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transition: all 0.22s ease;
+  }
+  .pro-input:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .pro-input:focus {
+    outline: none;
+    border-color: rgba(168, 85, 247, 0.85);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2), 0 0 24px rgba(168, 85, 247, 0.16);
+    background: rgba(14, 14, 20, 0.95);
+  }
+
+  .pro-btn-primary {
+    background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 100%);
+    color: #09090b;
+    transition: all 0.22s ease;
+    box-shadow: 0 10px 25px -5px rgba(255, 255, 255, 0.25);
+  }
+  .pro-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px -5px rgba(168, 85, 247, 0.45), 0 6px 18px rgba(255, 255, 255, 0.25);
+  }
+
+  .pro-btn-accent {
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #0284c7 100%);
+    color: #ffffff;
+    transition: all 0.22s ease;
+    box-shadow: 0 10px 28px -6px rgba(124, 58, 237, 0.55);
+  }
+  .pro-btn-accent:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 14px 36px -6px rgba(124, 58, 237, 0.7);
+  }
+
+  /* 3D Stage */
+  .stage-3d-container {
+    perspective: 1200px;
+  }
+  .stage-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.16s ease-out;
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px) translateZ(24px); }
+    50% { transform: translateY(-8px) translateZ(32px); }
+  }
+  .float-card {
+    animation: floatSlow 5s ease-in-out infinite;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #09090b; }
+  ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+</style>
+</head>
+<body class="bg-grid min-h-screen antialiased selection:bg-violet-500/30 selection:text-violet-200">
+
+  <!-- Top Announcement Bar -->
+  <div id="topAnnouncementBar" class="border-b border-white/10 bg-zinc-950/90 backdrop-blur-md text-xs text-zinc-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="announcementText">CreatorStack.io Pro Studio — 5 Free Creator Micro-Tools, 24 Curated AI Tools, Pro Pass &amp; $49 Featured Slots.</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+        <span id="proStatusBadge" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-300">FREE MODE</span>
+        <button onclick="openCheckoutModal('pro', 'lifetime')" class="text-violet-300 hover:text-white underline underline-offset-4 cursor-pointer">
+          Get Pro Pass ($49 Lifetime)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-sky-400 p-[1.5px] shadow-lg shadow-violet-500/20">
+          <div class="w-full h-full rounded-[10px] bg-zinc-950 flex items-center justify-center font-mono font-bold text-sm text-white">
+            CS
+          </div>
+        </div>
+        <div>
+          <span class="font-bold tracking-tight text-white text-base">CreatorStack<span class="text-violet-400">.io</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">PRO STUDIO</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-400">
+        <a href="#studio-tools" class="hover:text-white transition-colors">Micro-Tools (5)</a>
+        <a href="#ai-directory" class="hover:text-white transition-colors">AI Directory (24)</a>
+        <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+        <a href="#admin-panel" class="hover:text-white transition-colors flex items-center gap-1.5">
+          <span>Admin</span>
+          <span id="navAdminLockDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openSubmitModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 transition cursor-pointer">
+          <span>+ Submit Tool ($49)</span>
+        </button>
+        <button onclick="openCheckoutModal('pro', 'monthly')" class="pro-btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+          Go Pro
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Interactive 3D Creator Studio Stage -->
+  <section class="relative pt-12 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[380px] bg-violet-600/20 blur-[130px] rounded-full"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Left Hero Copy -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300">
+          <span class="font-mono text-violet-400">v4.2</span>
+          <span>Monochrome Pro Studio • Instant Browser Execution</span>
+        </div>
+
+        <h1 id="heroHeadline" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+          Build sharper content. <span class="bg-gradient-to-r from-violet-400 via-sky-300 to-white bg-clip-text text-transparent">Ship faster every day.</span>
+        </h1>
+
+        <p id="heroSubheadline" class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
+          Five interactive micro-tools for hooks, pacing, titles, thumbnails, and SEO tags—paired with a curated 24-tool AI stack built for modern creators.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+          <a href="#studio-tools" class="pro-btn-accent px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+            <span>Launch Micro-Tools</span>
+            <span>→</span>
+          </a>
+          <a href="#ai-directory" class="px-5 py-3 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 transition">
+            Explore 24 AI Tools
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 max-w-lg">
+          <div>
+            <div class="text-2xl font-bold font-mono text-white">5</div>
+            <div class="text-xs text-zinc-400">Live Micro-Tools</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold font-mono text-violet-300">24</div>
+            <div class="text-xs text-zinc-400">Curated AI Apps</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold font-mono text-sky-300">$49</div>
+            <div class="text-xs text-zinc-400">Featured / Lifetime</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Interactive 3D Creator Studio -->
+      <div class="lg:col-span-6 stage-3d-container">
+        <div id="studio3dCard" class="stage-3d pro-glass rounded-3xl p-6 sm:p-7 relative border border-white/15">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              <span class="ml-2 font-mono text-xs text-zinc-400">3D STUDIO RIG // LIVE TELEMETRY</span>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
+              MOVE CURSOR
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="float-card rounded-2xl bg-zinc-900/90 border border-white/10 p-4">
+              <div class="text-[11px] font-mono uppercase text-zinc-400">Retention Curve</div>
+              <div class="mt-1 text-2xl font-bold font-mono text-white">74.8% <span class="text-xs font-normal text-emerald-400">+11.2%</span></div>
+              <div class="mt-3 flex items-end gap-1.5 h-14">
+                <div class="flex-1 bg-violet-500/30 rounded-t h-7"></div>
+                <div class="flex-1 bg-violet-500/45 rounded-t h-10"></div>
+                <div class="flex-1 bg-violet-500/65 rounded-t h-12"></div>
+                <div class="flex-1 bg-violet-400 rounded-t h-14"></div>
+                <div class="flex-1 bg-sky-400/80 rounded-t h-11"></div>
+                <div class="flex-1 bg-sky-400/60 rounded-t h-9"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-zinc-900/90 border border-white/10 p-4 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-mono uppercase text-zinc-400">Active Pipeline</div>
+                <div class="mt-1 text-sm font-semibold text-white">Hook → Script → CTR → SEO</div>
+              </div>
+              <div class="mt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between text-zinc-300">
+                  <span>Lighting &amp; Cam</span>
+                  <span class="text-emerald-400">LOCKED</span>
+                </div>
+                <div class="flex justify-between text-zinc-300">
+                  <span>Audio Chain</span>
+                  <span class="text-sky-400">-14 LUFS</span>
+                </div>
+                <div class="flex justify-between text-zinc-300">
+                  <span>Thumbnail Contrast</span>
+                  <span class="text-violet-300">HIGH</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-2xl bg-black/50 border border-white/10 px-4 py-3 flex items-center justify-between text-xs">
+            <span class="text-zinc-400">Tip: Move pointer over card to tilt 3D studio stage</span>
+            <button onclick="switchToolTab('hook')" class="text-violet-300 hover:text-white font-medium cursor-pointer">Open Hook Gen →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Interactive Micro-Tools Section -->
+  <section id="studio-tools" class="py-14 sm:py-20 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-violet-400">Interactive Suite</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">5 Creator Micro-Tools</h2>
+        </div>
+        <p class="text-sm text-zinc-400 max-w-md">
+          Run instant client-side checks for hooks, speaking duration, CTR headlines, thumbnail legibility, and SEO hashtags.
+        </p>
+      </div>
+
+      <!-- Tool Switcher Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button data-tool-tab="hook" onclick="switchToolTab('hook')" class="tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-zinc-950 cursor-pointer transition">
+          1. Viral Hook Gen
+        </button>
+        <button data-tool-tab="script" onclick="switchToolTab('script')" class="tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 cursor-pointer transition">
+          2. Script Time Calc
+        </button>
+        <button data-tool-tab="ctr" onclick="switchToolTab('ctr')" class="tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 cursor-pointer transition">
+          3. Title &amp; CTR Analyzer
+        </button>
+        <button data-tool-tab="thumb" onclick="switchToolTab('thumb')" class="tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 cursor-pointer transition">
+          4. Thumbnail Checker
+        </button>
+        <button data-tool-tab="seo" onclick="switchToolTab('seo')" class="tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 cursor-pointer transition">
+          5. Hashtag &amp; SEO Pack
+        </button>
+      </div>
+
+      <!-- Pro Bordered Tool Workspace -->
+      <div class="pro-border-wrap">
+        <div class="pro-glass rounded-[22.5px] p-6 sm:p-8">
+
+          <!-- TOOL 1: HOOK GENERATOR -->
+          <div id="panel-hook" class="tool-panel grid grid-cols-1 lg:grid-cols-12 gap-7">
+            <div class="lg:col-span-5 space-y-4">
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">YOUR VIDEO TOPIC</label>
+                <input id="hookTopic" type="text" value="Editing short-form videos in half the time" placeholder="e.g., Growing a faceless YouTube channel..." class="pro-input w-full rounded-xl px-4 py-3 text-sm">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">PLATFORM</label>
+                  <select id="hookPlatform" class="pro-input w-full rounded-xl px-3.5 py-3 text-sm">
+                    <option value="YouTube Shorts">YouTube Shorts</option>
+                    <option value="Instagram Reels">Instagram Reels</option>
+                    <option value="YouTube Long-Form">YouTube Long-Form</option>
+                    <option value="TikTok">TikTok</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">HOOK TONE</label>
+                  <select id="hookTone" class="pro-input w-full rounded-xl px-3.5 py-3 text-sm">
+                    <option value="Contrarian">Contrarian</option>
+                    <option value="Curiosity Gap">Curiosity Gap</option>
+                    <option value="Direct Value">Direct Value</option>
+                    <option value="Mistake Warning">Mistake Warning</option>
+                  </select>
+                </div>
+              </div>
+
+              <button onclick="generateHooks()" class="pro-btn-primary w-full py-3.5 rounded-xl text-sm font-bold cursor-pointer">
+                Generate High-Retention Hooks
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col justify-between bg-zinc-950/70 border border-white/10 rounded-2xl p-5">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-mono uppercase text-violet-300">Generated Hooks (Free + Pro Vault)</span>
+                  <button onclick="copyHookResults()" class="text-xs px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 cursor-pointer">Copy All</button>
+                </div>
+                <div id="hookOutputList" class="space-y-2.5 text-sm"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+                <span id="hookProHint">Unlock 15+ niche-specific Pro hooks with Pro Pass.</span>
+                <button onclick="openCheckoutModal('pro', 'monthly')" class="text-violet-300 hover:text-white underline cursor-pointer">Unlock Pro</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOOL 2: SCRIPT TIME CALCULATOR -->
+          <div id="panel-script" class="tool-panel hidden grid-cols-1 lg:grid-cols-12 gap-7">
+            <div class="lg:col-span-6 space-y-4">
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">PASTE YOUR SCRIPT</label>
+                <textarea id="scriptText" rows="5" class="pro-input w-full rounded-xl p-4 text-sm" placeholder="Paste your voiceover or video script here...">Most creators spend two hours trimming dead air before they even add a single cut. Instead of polishing every sentence first, build a tight 90-second story arc around one clear payoff and cut everything that does not move the viewer forward.</textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">SPEAKING PACE (WPM)</label>
+                  <select id="scriptWpm" onchange="calculateScriptTime()" class="pro-input w-full rounded-xl px-3.5 py-3 text-sm">
+                    <option value="125">125 WPM (Calm / Story)</option>
+                    <option value="150" selected>150 WPM (Standard Creator)</option>
+                    <option value="180">180 WPM (Fast / Shorts)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">BREATH / PAUSE BUFFER</label>
+                  <select id="scriptBuffer" onchange="calculateScriptTime()" class="pro-input w-full rounded-xl px-3.5 py-3 text-sm">
+                    <option value="1.0">None (1.0x)</option>
+                    <option value="1.15" selected>Light Pauses (+15%)</option>
+                    <option value="1.3">Dramatic Pauses (+30%)</option>
+                  </select>
+                </div>
+              </div>
+              <button onclick="calculateScriptTime()" class="pro-btn-primary w-full py-3 rounded-xl text-sm font-bold cursor-pointer">Calculate Runtime</button>
+            </div>
+            <div class="lg:col-span-6 bg-zinc-950/70 border border-white/10 rounded-2xl p-6 flex flex-col justify-center space-y-4">
+              <div class="text-xs font-mono uppercase text-sky-300">Estimated Voiceover Duration</div>
+              <div id="scriptDurationDisplay" class="text-4xl font-extrabold font-mono text-white">0m 26s</div>
+              <div id="scriptStatsDetail" class="grid grid-cols-2 gap-3 pt-2 text-xs font-mono text-zinc-300"></div>
+              <p id="scriptPacingAdvice" class="text-xs text-zinc-400 border-t border-white/10 pt-3"></p>
+            </div>
+          </div>
+
+          <!-- TOOL 3: CTR & TITLE ANALYZER -->
+          <div id="panel-ctr" class="tool-panel hidden grid-cols-1 lg:grid-cols-12 gap-7">
+            <div class="lg:col-span-6 space-y-4">
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">VIDEO TITLE CANDIDATE</label>
+                <input id="ctrTitleInput" type="text" value="Why 90% of Faceless Channels Quit Before 30 Days (And How to Fix It)" class="pro-input w-full rounded-xl px-4 py-3 text-sm">
+              </div>
+              <button onclick="analyzeCtrTitle()" class="pro-btn-primary w-full py-3 rounded-xl text-sm font-bold cursor-pointer">Score Title &amp; CTR Potential</button>
+              <div class="text-xs text-zinc-400">Evaluates character length, curiosity trigger, specificity, and mobile truncation safety.</div>
+            </div>
+            <div id="ctrResultCard" class="lg:col-span-6 bg-zinc-950/70 border border-white/10 rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono uppercase text-violet-300">CTR Diagnostic Score</span>
+                <span id="ctrScoreBadge" class="text-2xl font-extrabold font-mono text-emerald-400">84 / 100</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+                <div id="ctrScoreBar" class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 w-[84%] transition-all duration-300"></div>
+              </div>
+              <ul id="ctrFeedbackList" class="space-y-2 text-xs text-zinc-300"></ul>
+            </div>
+          </div>
+
+          <!-- TOOL 4: THUMBNAIL TEXT & CONTRAST CHECKER -->
+          <div id="panel-thumb" class="tool-panel hidden grid-cols-1 lg:grid-cols-12 gap-7">
+            <div class="lg:col-span-5 space-y-4">
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">THUMBNAIL OVERLAY TEXT (KEEP ≤ 3 WORDS)</label>
+                <input id="thumbOverlayText" oninput="updateThumbnailChecker()" type="text" value="STOP DOING THIS" class="pro-input w-full rounded-xl px-4 py-3 text-sm font-bold uppercase">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">BG THEME</label>
+                  <select id="thumbBgStyle" onchange="updateThumbnailChecker()" class="pro-input w-full rounded-xl px-3 py-2.5 text-sm">
+                    <option value="dark">Deep Obsidian</option>
+                    <option value="crimson">High-Alert Crimson</option>
+                    <option value="indigo">Electric Violet</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">VIEW SIZE</label>
+                  <select id="thumbScale" onchange="updateThumbnailChecker()" class="pro-input w-full rounded-xl px-3 py-2.5 text-sm">
+                    <option value="mobile">Mobile Feed (Small)</option>
+                    <option value="desktop">Desktop Grid</option>
+                  </select>
+                </div>
+              </div>
+              <div id="thumbAuditSummary" class="text-xs text-zinc-300 bg-zinc-950/70 border border-white/10 rounded-xl p-3.5"></div>
+            </div>
+            <div class="lg:col-span-7 flex flex-col items-center justify-center bg-zinc-950/70 border border-white/10 rounded-2xl p-6">
+              <div id="thumbPreviewBox" class="w-full max-w-sm aspect-video rounded-2xl bg-zinc-900 border border-white/15 flex items-center justify-center p-5 relative overflow-hidden shadow-2xl transition-all">
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-zinc-200">12:48</span>
+                <div id="thumbPreviewWord" class="text-2xl sm:text-3xl font-black tracking-tight text-white text-center drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">STOP DOING THIS</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOOL 5: HASHTAG & SEO TAG PACK BUILDER -->
+          <div id="panel-seo" class="tool-panel hidden grid-cols-1 lg:grid-cols-12 gap-7">
+            <div class="lg:col-span-5 space-y-4">
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">CORE KEYWORD / NICHE</label>
+                <input id="seoKeyword" type="text" value="AI video workflow" class="pro-input w-full rounded-xl px-4 py-3 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">TARGET FORMAT</label>
+                <select id="seoFormat" class="pro-input w-full rounded-xl px-3.5 py-3 text-sm">
+                  <option value="shorts">Shorts &amp; Reels Hashtags</option>
+                  <option value="youtube">YouTube Tags &amp; Description Block</option>
+                </select>
+              </div>
+              <button onclick="buildSeoPack()" class="pro-btn-primary w-full py-3 rounded-xl text-sm font-bold cursor-pointer">Build SEO Tag Pack</button>
+            </div>
+            <div class="lg:col-span-7 bg-zinc-950/70 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs font-mono uppercase text-emerald-300">Ready-to-Paste Metadata</span>
+                  <button onclick="copySeoPack()" class="text-xs px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 cursor-pointer">Copy Pack</button>
+                </div>
+                <pre id="seoOutputBox" class="whitespace-pre-wrap font-mono text-xs text-zinc-200 bg-black/50 border border-white/10 rounded-xl p-4 leading-relaxed"></pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 24 AI Tools Directory -->
+  <section id="ai-directory" class="py-14 sm:py-20 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Curated Stack</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">24 AI Creator Tools</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="directorySearch" oninput="renderAiDirectory()" type="text" placeholder="Search tools, workflows..." class="pro-input rounded-xl px-4 py-2 text-xs sm:text-sm w-56">
+          <button onclick="openSubmitModal()" class="pro-btn-accent px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+            + Feature Your Tool ($49)
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryFilters" class="flex flex-wrap gap-2 mb-8"></div>
+
+      <!-- Directory Grid -->
+      <div id="aiDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- Pricing & Monetization Section -->
+  <section id="pricing" class="py-14 sm:py-20 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-mono uppercase tracking-widest text-violet-400">Monetization</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1">Simple Creator &amp; Founder Plans</h2>
+        <p class="text-sm text-zinc-400 mt-2">Upgrade for Pro hook libraries and title templates, or claim a pinned $49 Featured spot in the AI directory.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Free -->
+        <div class="pro-glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-zinc-400 uppercase">Starter</div>
+            <div class="text-3xl font-extrabold text-white mt-2">$0 <span class="text-xs font-normal text-zinc-400">/ forever</span></div>
+            <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+              <li>✓ All 5 Creator Micro-Tools</li>
+              <li>✓ 24 Curated AI Tools Directory</li>
+              <li>✓ Instant browser execution</li>
+            </ul>
+          </div>
+          <a href="#studio-tools" class="mt-6 block text-center py-2.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white">Start Free</a>
+        </div>
+
+        <!-- Pro Pass -->
+        <div class="pro-border-wrap">
+          <div class="pro-glass rounded-[22.5px] p-6 h-full flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-violet-300 uppercase">CreatorStack Pro Pass</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/20 text-violet-200">POPULAR</span>
+              </div>
+              <div class="text-3xl font-extrabold text-white mt-2">$19<span class="text-xs font-normal text-zinc-400">/mo</span> <span class="text-sm font-bold text-violet-300">or $49 Lifetime</span></div>
+              <ul class="mt-5 space-y-2.5 text-xs text-zinc-200">
+                <li>✓ Everything in Starter</li>
+                <li>✓ Extended Pro Hook Vault &amp; Angles</li>
+                <li>✓ High-CTR Title Formulas &amp; Packs</li>
+              </ul>
+            </div>
+            <div class="mt-6 grid grid-cols-2 gap-2">
+              <button onclick="openCheckoutModal('pro', 'monthly')" class="py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white cursor-pointer">$19 / Month</button>
+              <button onclick="openCheckoutModal('pro', 'lifetime')" class="pro-btn-primary py-2.5 rounded-xl text-xs font-bold cursor-pointer">$49 Lifetime</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Listing -->
+        <div class="pro-glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-sky-300 uppercase">Featured Tool Slot</div>
+            <div class="text-3xl font-extrabold text-white mt-2">$49 <span class="text-xs font-normal text-zinc-400">/ featured listing</span></div>
+            <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+              <li>✓ Top-pinned Featured badge in Directory</li>
+              <li>✓ Custom landing/affiliate destination URL</li>
+              <li>✓ Managed via Admin Submissions Queue</li>
+            </ul>
+          </div>
+          <button onclick="openSubmitModal()" class="mt-6 w-full py-2.5 rounded-xl text-xs font-semibold pro-btn-accent cursor-pointer">Submit &amp; Feature ($49)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Passcode-Protected Admin Panel Section -->
+  <section id="admin-panel" class="py-14 sm:py-20 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-amber-300">Owner Workspace</span>
+          <h2 class="text-3xl font-bold text-white mt-1">CreatorStack Admin Panel</h2>
+        </div>
+        <div id="adminUnlockedControls" class="hidden items-center gap-2.5">
+          <button onclick="openChangePasscodeModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 cursor-pointer">
+            Change Passcode
+          </button>
+          <button onclick="lockAdminPanel()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 cursor-pointer">
+            Lock Panel
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Lock Gate -->
+      <div id="adminLockGate" class="pro-glass rounded-2xl p-7 sm:p-9 max-w-xl border border-amber-400/20">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-mono text-sm">🔒</span>
+          <div>
+            <h3 class="text-lg font-bold text-white">Admin Access Locked</h3>
+            <p class="text-xs text-zinc-400">Enter your admin passcode to manage AI tools, featured status, submissions, and checkout URLs.</p>
+          </div>
+        </div>
+
+        <form onsubmit="unlockAdminPanel(event)" class="mt-5 flex flex-col sm:flex-row gap-3">
+          <input id="adminPasscodeInput" type="password" required placeholder="Enter admin passcode (default: creator2026)" class="pro-input flex-1 rounded-xl px-4 py-3 text-sm font-mono">
+          <button type="submit" class="pro-btn-primary px-6 py-3 rounded-xl text-sm font-bold cursor-pointer">
+            Unlock Admin
+          </button>
+        </form>
+        <p id="adminLockError" class="text-xs text-rose-400 mt-2.5 hidden"></p>
+        <p class="text-[11px] text-zinc-500 mt-4 font-mono">
+          Default passcode: creator2026 — update immediately via "Change Passcode" after unlocking.
+        </p>
+      </div>
+
+      <!-- Unlocked Admin Workspace -->
+      <div id="adminWorkspace" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Add / Edit Tool -->
+          <div class="pro-glass rounded-2xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-white">Add Tool to Directory</h3>
+            <input id="newToolName" type="text" placeholder="Tool Name (e.g., OpusClip)" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="newToolCat" type="text" placeholder="Category (Video, Audio, Copy, Design, Growth, SEO)" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="newToolUrl" type="url" placeholder="https://example.com/?ref=creatorstack" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="newToolDesc" type="text" placeholder="Short one-line summary" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+              <input id="newToolFeatured" type="checkbox" class="rounded accent-violet-500">
+              <span>Mark as Featured ($49 slot)</span>
+            </label>
+            <button onclick="adminAddTool()" class="pro-btn-primary w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save Tool</button>
+          </div>
+
+          <!-- Checkout & Site Config -->
+          <div class="pro-glass rounded-2xl p-6 space-y-3.5">
+            <h3 class="text-base font-bold text-white">Checkout Links &amp; Site Copy</h3>
+            <div>
+              <label class="block text-[11px] font-mono text-zinc-400 mb-1">PRO MONTHLY ($19/MO) URL</label>
+              <input id="cfgProMonthly" type="text" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-zinc-400 mb-1">PRO LIFETIME ($49) URL</label>
+              <input id="cfgProLifetime" type="text" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-zinc-400 mb-1">FEATURED TOOL ($49) URL</label>
+              <input id="cfgFeaturedUrl" type="text" class="pro-input w-full rounded-xl px-3 py-2 text-xs font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-zinc-400 mb-1">ANNOUNCEMENT BANNER</label>
+              <input id="cfgAnnouncement" type="text" class="pro-input w-full rounded-xl px-3 py-2 text-xs">
+            </div>
+            <button onclick="adminSaveConfig()" class="pro-btn-accent w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save Configuration</button>
+          </div>
+
+          <!-- Submissions Queue -->
+          <div class="pro-glass rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white mb-3">Submissions Queue</h3>
+              <div id="adminSubmissionsList" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+            <button onclick="adminResetAll()" class="mt-4 w-full py-2 rounded-xl text-xs bg-white/5 hover:bg-rose-500/20 border border-white/10 text-zinc-300 hover:text-rose-200 cursor-pointer">
+              Reset Demo Data to Default
+            </button>
+          </div>
+        </div>
+
+        <!-- Manage Directory Items -->
+        <div class="pro-glass rounded-2xl p-6">
+          <h3 class="text-base font-bold text-white mb-4">Manage All Directory Tools (<span id="adminToolCount">24</span>)</h3>
+          <div id="adminToolsManagerList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-10 text-xs text-zinc-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>© <span id="footerYear">2026</span> CreatorStack.io — Pro Creator Studio</div>
+      <div class="flex items-center gap-5">
+        <a href="#studio-tools" class="hover:text-white">Micro-Tools</a>
+        <a href="#ai-directory" class="hover:text-white">Directory</a>
+        <a href="#admin-panel" class="hover:text-white">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Checkout Modal (Pro Pass + $49 Featured) -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="pro-glass rounded-2xl max-w-md w-full p-6 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="checkoutTitle" class="text-lg font-bold text-white">CreatorStack Checkout</h3>
+        <button onclick="closeCheckoutModal()" class="text-zinc-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <p id="checkoutSubtitle" class="text-xs text-zinc-400"></p>
+      <div class="rounded-xl bg-zinc-950/80 border border-white/10 p-4 space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-zinc-400">Selected Package</span>
+          <span id="checkoutPlanLabel" class="font-semibold text-white"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-zinc-400">Configured Checkout Link</span>
+          <span id="checkoutLinkPreview" class="font-mono text-violet-300 truncate max-w-[200px]"></span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <a id="checkoutExternalBtn" href="#pricing" target="_blank" rel="noopener noreferrer" class="pro-btn-accent w-full py-3 rounded-xl text-xs font-bold text-center">
+          Continue to Configured Checkout URL →
+        </a>
+        <button onclick="completeSimulatedOrder()" class="pro-btn-primary w-full py-3 rounded-xl text-xs font-bold cursor-pointer">
+          Simulate Instant Unlock / Confirmation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Tool Modal ($49 Featured) -->
+  <div id="submitToolModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="pro-glass rounded-2xl max-w-md w-full p-6 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Submit AI Tool — $49 Featured</h3>
+        <button onclick="closeSubmitModal()" class="text-zinc-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="handleToolSubmission(event)" class="space-y-3">
+        <input id="subToolName" type="text" required placeholder="Tool Name" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+        <input id="subToolCat" type="text" required placeholder="Category (e.g., Video, Copy, Design, Audio)" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+        <input id="subToolUrl" type="url" required placeholder="https://your-tool.com" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+        <input id="subToolDesc" type="text" required placeholder="Short description for creators" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+        <button type="submit" class="pro-btn-primary w-full py-3 rounded-xl text-xs font-bold cursor-pointer">
+          Submit &amp; Proceed to $49 Checkout
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Passcode Modal -->
+  <div id="passcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="pro-glass rounded-2xl max-w-sm w-full p-6 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Update Admin Passcode</h3>
+        <button onclick="closeChangePasscodeModal()" class="text-zinc-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <input id="newPasscodeValue" type="password" placeholder="New passcode (min 6 chars)" class="pro-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono">
+      <button onclick="saveNewPasscode()" class="pro-btn-primary w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save New Passcode</button>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-zinc-900 border border-violet-400/40 text-xs text-white shadow-2xl"></div>
+
+<script>
+  const STORAGE_KEYS = {
+    TOOLS: 'cs_pro_tools_v1',
+    CONFIG: 'cs_pro_config_v1',
+    SUBMISSIONS: 'cs_pro_submissions_v1',
+    PRO_UNLOCKED: 'cs_pro_unlocked_v1',
+    ADMIN_PASS: 'cs_pro_admin_pass_v1',
+    ADMIN_SESSION: 'cs_pro_admin_session_v1'
+  };
+
+  const DEFAULT_TOOLS = [
+    { id: 1, name: 'Descript Studio', cat: 'Video', url: 'https://www.descript.com', desc: 'Text-based video editing, studio sound, and instant filler-word cuts.', featured: true },
+    { id: 2, name: 'Opus Clip AI', cat: 'Video', url: 'https://www.opus.pro', desc: 'Turns long-form videos into viral vertical clips with auto-captions.', featured: true },
+    { id: 3, name: 'Runway Gen-3', cat: 'Video', url: 'https://runwayml.com', desc: 'Cinematic AI video generation and motion brush controls.', featured: false },
+    { id: 4, name: 'CapCut Pro Web', cat: 'Video', url: 'https://www.capcut.com', desc: 'Fast timeline editing, dynamic captions, and social templates.', featured: false },
+    { id: 5, name: 'HeyGen Avatar', cat: 'Video', url: 'https://www.heygen.com', desc: 'Lip-synced video translation and studio presenter avatars.', featured: false },
+    { id: 6, name: 'Veed.io', cat: 'Video', url: 'https://www.veed.io', desc: 'Browser video editor with subtitles, eye contact, and templates.', featured: false },
+    { id: 7, name: 'ElevenLabs Voice', cat: 'Audio', url: 'https://elevenlabs.io', desc: 'Ultra-realistic voice synthesis, dubbing, and sound effects.', featured: true },
+    { id: 8, name: 'Adobe Podcast AI', cat: 'Audio', url: 'https://podcast.adobe.com', desc: 'One-click voice enhancement that removes room echo.', featured: false },
+    { id: 9, name: 'Suno Music', cat: 'Audio', url: 'https://suno.com', desc: 'Generate custom background tracks and vocals from prompts.', featured: false },
+    { id: 10, name: 'Auphonic Web', cat: 'Audio', url: 'https://auphonic.com', desc: 'Automatic loudness normalization, leveling, and noise cleanup.', featured: false },
+    { id: 11, name: 'Claude AI', cat: 'Copy', url: 'https://claude.ai', desc: 'Nuanced script drafting, hook variations, and research synthesis.', featured: true },
+    { id: 12, name: 'ChatGPT Plus', cat: 'Copy', url: 'https://chatgpt.com', desc: 'Brainstorming angles, outlines, titles, and content calendars.', featured: false },
+    { id: 13, name: 'Notion AI', cat: 'Copy', url: 'https://www.notion.so', desc: 'Central creator wiki, script database, and SOP drafting.', featured: false },
+    { id: 14, name: 'Copy.ai', cat: 'Copy', url: 'https://www.copy.ai', desc: 'Structured marketing copy and repurposing workflows.', featured: false },
+    { id: 15, name: 'Midjourney', cat: 'Design', url: 'https://www.midjourney.com', desc: 'High-impact visual concepts and thumbnail artwork.', featured: false },
+    { id: 16, name: 'Canva Magic', cat: 'Design', url: 'https://www.canva.com', desc: 'Rapid thumbnail layouts, carousels, and brand kits.', featured: false },
+    { id: 17, name: 'Figma Studio', cat: 'Design', url: 'https://www.figma.com', desc: 'Precision thumbnail wireframes, typography, and assets.', featured: false },
+    { id: 18, name: 'Photoroom', cat: 'Design', url: 'https://www.photoroom.com', desc: 'Instant subject cutouts and high-contrast thumbnail backgrounds.', featured: false },
+    { id: 19, name: 'vidIQ', cat: 'Growth', url: 'https://vidiq.com', desc: 'YouTube keyword research, outlier tracking, and CTR insights.', featured: false },
+    { id: 20, name: 'TubeBuddy', cat: 'Growth', url: 'https://www.tubebuddy.com', desc: 'A/B title & thumbnail testing and channel optimization tools.', featured: false },
+    { id: 21, name: 'Typefully', cat: 'Growth', url: 'https://typefully.com', desc: 'Thread scheduling, analytics, and audience growth workspace.', featured: false },
+    { id: 22, name: 'Buffer Studio', cat: 'Growth', url: 'https://buffer.com', desc: 'Multi-channel publishing queue and engagement tracking.', featured: false },
+    { id: 23, name: 'Semrush', cat: 'SEO', url: 'https://www.semrush.com', desc: 'Search intent discovery, keyword difficulty, and topic clusters.', featured: false },
+    { id: 24, name: 'Ahrefs Free SEO', cat: 'SEO', url: 'https://ahrefs.com', desc: 'Keyword generator, SERP checking, and content gap analysis.', featured: false }
+  ];
+
+  const DEFAULT_CONFIG = {
+    proMonthlyUrl: 'https://gumroad.com',
+    proLifetimeUrl: 'https://gumroad.com',
+    featuredUrl: 'https://gumroad.com',
+    announcement: 'CreatorStack.io Pro Studio — 5 Free Creator Micro-Tools, 24 Curated AI Tools, Pro Pass & $49 Featured Slots.'
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  let tools = loadJson(STORAGE_KEYS.TOOLS, DEFAULT_TOOLS);
+  let config = { ...DEFAULT_CONFIG, ...loadJson(STORAGE_KEYS.CONFIG, DEFAULT_CONFIG) };
+  let submissions = loadJson(STORAGE_KEYS.SUBMISSIONS, []);
+  let activeCategory = 'All';
+  let pendingCheckout = { type: 'pro', tier: 'lifetime', toolPayload: null };
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBanner');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function applyConfigToUi() {
+    document.getElementById('announcementText').textContent = config.announcement;
+    document.getElementById('cfgProMonthly').value = config.proMonthlyUrl;
+    document.getElementById('cfgProLifetime').value = config.proLifetimeUrl;
+    document.getElementById('cfgFeaturedUrl').value = config.featuredUrl;
+    document.getElementById('cfgAnnouncement').value = config.announcement;
+
+    const isPro = localStorage.getItem(STORAGE_KEYS.PRO_UNLOCKED) === '1';
+    const badge = document.getElementById('proStatusBadge');
+    if (isPro) {
+      badge.textContent = 'PRO UNLOCKED';
+      badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300';
+      document.getElementById('hookProHint').textContent = 'Pro Pass active — extra retention hooks unlocked!';
+    } else {
+      badge.textContent = 'FREE MODE';
+      badge.className = 'px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-300';
+      document.getElementById('hookProHint').textContent = 'Unlock 15+ niche-specific Pro hooks with Pro Pass.';
+    }
+  }
+
+  // 3D Stage Tilt
+  const card3d = document.getElementById('studio3dCard');
+  if (card3d) {
+    card3d.addEventListener('mousemove', (e) => {
+      const rect = card3d.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card3d.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+    });
+    card3d.addEventListener('mouseleave', () => {
+      card3d.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  }
+
+  // Tool Tabs
+  function switchToolTab(tab) {
+    document.querySelectorAll('.tool-panel').forEach((p) => p.classList.add('hidden'));
+    document.querySelectorAll('.tool-panel').forEach((p) => p.classList.remove('grid'));
+    const target = document.getElementById(`panel-${tab}`);
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.add('grid');
+    }
+    document.querySelectorAll('.tool-tab-btn').forEach((btn) => {
+      const active = btn.dataset.toolTab === tab;
+      btn.className = active
+        ? 'tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-zinc-950 cursor-pointer transition'
+        : 'tool-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 cursor-pointer transition';
+    });
+  }
+
+  // Tool 1: Hook Generator
+  function generateHooks() {
+    const topic = (document.getElementById('hookTopic').value || 'your content workflow').trim();
+    const platform = document.getElementById('hookPlatform').value;
+    const tone = document.getElementById('hookTone').value;
+    const isPro = localStorage.getItem(STORAGE_KEYS.PRO_UNLOCKED) === '1';
+
+    const hooks = [
+      `[${tone}] Stop doing "${topic}" the slow way on ${platform}—do this in 30 seconds instead.`,
+      `Nobody talks about why "${topic}" actually works on ${platform} until you test this.`,
+      `3 mistakes killing your results with "${topic}"—and the exact fix I use every week.`,
+      `If I had to restart on ${platform} today, here is how I would master "${topic}" fast.`
+    ];
+
+    if (isPro) {
+      hooks.push(
+        `[PRO ANGLE] The 80/20 shortcut for "${topic}" that top ${platform} creators keep quiet.`,
+        `[PRO RETENTION] Watch what happens when you flip "${topic}" from step one to the payoff.`
+      );
+    }
+
+    document.getElementById('hookOutputList').innerHTML = hooks
+      .map((h, i) => `<div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 text-zinc-100"><span class="font-mono text-xs text-violet-400 mr-2">#${i + 1}</span>${h}</div>`)
+      .join('');
+  }
+
+  function copyHookResults() {
+    const items = [...document.querySelectorAll('#hookOutputList > div')].map((d) => d.innerText.trim()).join('
+');
+    navigator.clipboard?.writeText(items);
+    showToast('Copied generated hooks to clipboard.');
+  }
+
+  // Tool 2: Script Time Calculator
+  function calculateScriptTime() {
+    const text = (document.getElementById('scriptText').value || '').trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    const wpm = Number(document.getElementById('scriptWpm').value) || 150;
+    const buffer = Number(document.getElementById('scriptBuffer').value) || 1.15;
+
+    const totalSeconds = Math.round(((words / wpm) * 60) * buffer);
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+
+    document.getElementById('scriptDurationDisplay').textContent = `${mins}m ${String(secs).padStart(2, '0')}s`;
+    document.getElementById('scriptStatsDetail').innerHTML = `
+      <div class="p-3 rounded-xl bg-zinc-900 border border-white/10">Words: <strong class="text-white">${words}</strong></div>
+      <div class="p-3 rounded-xl bg-zinc-900 border border-white/10">Total Secs: <strong class="text-white">${totalSeconds}s</strong></div>
+    `;
+    document.getElementById('scriptPacingAdvice').textContent =
+      totalSeconds <= 60
+        ? 'Ideal pacing length for YouTube Shorts, Reels, or TikTok.'
+        : 'Great length for a focused long-form segment or deep-dive tutorial.';
+  }
+
+  // Tool 3: CTR Analyzer
+  function analyzeCtrTitle() {
+    const title = (document.getElementById('ctrTitleInput').value || '').trim();
+    let score = 55;
+    const notes = [];
+
+    if (title.length >= 38 && title.length <= 68) {
+      score += 12;
+      notes.push('✓ Title length sits in a strong readable range without heavy truncation.');
+    } else {
+      notes.push('• Aim for ~40–65 characters so mobile feeds do not cut off the payoff.');
+    }
+    if (/\d/.test(title)) {
+      score += 10;
+      notes.push('✓ Includes a specific number/metric for scannability.');
+    } else {
+      notes.push('• Adding a concrete number or timeframe often sharpens curiosity.');
+    }
+    if (/(why|how|mistake|stop|secret|fix|truth|vs)/i.test(title)) {
+      score += 10;
+      notes.push('✓ Uses a clear curiosity or tension trigger.');
+    } else {
+      notes.push('• Consider framing around a tension, contrast, or clear outcome.');
+    }
+    score = Math.min(97, score);
+
+    document.getElementById('ctrScoreBadge').textContent = `${score} / 100`;
+    document.getElementById('ctrScoreBar').style.width = `${score}%`;
+    document.getElementById('ctrFeedbackList').innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
+  }
+
+  // Tool 4: Thumbnail Checker
+  function updateThumbnailChecker() {
+    const txt = (document.getElementById('thumbOverlayText').value || 'PREVIEW').trim();
+    const bg = document.getElementById('thumbBgStyle').value;
+    const scale = document.getElementById('thumbScale').value;
+    const wordCount = txt.split(/\s+/).filter(Boolean).length;
+
+    const previewBox = document.getElementById('thumbPreviewBox');
+    const previewWord = document.getElementById('thumbPreviewWord');
+
+    const bgClasses = {
+      dark: 'bg-gradient-to-br from-zinc-900 via-neutral-900 to-black',
+      crimson: 'bg-gradient-to-br from-rose-950 via-red-900 to-zinc-950',
+      indigo: 'bg-gradient-to-br from-violet-950 via-indigo-900 to-zinc-950'
+    };
+    previewBox.className = `w-full ${scale === 'mobile' ? 'max-w-[260px]' : 'max-w-sm'} aspect-video rounded-2xl ${bgClasses[bg] || bgClasses.dark} border border-white/15 flex items-center justify-center p-5 relative overflow-hidden shadow-2xl transition-all`;
+    previewWord.textContent = txt;
+    previewWord.className = `${scale === 'mobile' ? 'text-xl' : 'text-2xl sm:text-3xl'} font-black tracking-tight text-white text-center drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]`;
+
+    document.getElementById('thumbAuditSummary').innerHTML =
+      wordCount <= 3
+        ? `<span class="text-emerald-400 font-semibold">Legible (${wordCount} words):</span> Short overlay text reads fast on mobile.`
+        : `<span class="text-amber-300 font-semibold">Crowded (${wordCount} words):</span> Trim to 2–3 punchy words and let the title carry details.`;
+  }
+
+  // Tool 5: SEO Tag Pack
+  function buildSeoPack() {
+    const kw = (document.getElementById('seoKeyword').value || 'creator workflow').trim();
+    const slug = kw.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const fmt = document.getElementById('seoFormat').value;
+
+    const output =
+      fmt === 'shorts'
+        ? `#${slug} #creatorstack #contentcreator #shorts #reels #creatorworkflow #growth #productivity`
+        : `Tags: ${kw}, ${kw} tips, ${kw} tutorial, content creation workflow, creator stack
+
+Description Snippet:
+Practical breakdown of ${kw}—built to help creators plan faster, keep viewers hooked, and publish consistently.`;
+
+    document.getElementById('seoOutputBox').textContent = output;
+  }
+
+  function copySeoPack() {
+    navigator.clipboard?.writeText(document.getElementById('seoOutputBox').textContent);
+    showToast('Copied SEO tag pack.');
+  }
+
+  // Directory Rendering
+  function renderAiDirectory() {
+    const categories = ['All', ...new Set(tools.map((t) => t.cat))];
+    document.getElementById('categoryFilters').innerHTML = categories
+      .map((cat) => {
+        const active = activeCategory === cat;
+        return `<button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
+          active ? 'bg-white text-zinc-950 font-semibold' : 'bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10'
+        }">${cat}</button>`;
+      })
+      .join('');
+
+    const q = (document.getElementById('directorySearch').value || '').toLowerCase().trim();
+    const filtered = tools
+      .filter((t) => activeCategory === 'All' || t.cat === activeCategory)
+      .filter((t) => !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q))
+      .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.id - b.id);
+
+    document.getElementById('aiDirectoryGrid').innerHTML = filtered
+      .map(
+        (t) => `
+        <div class="pro-glass rounded-2xl p-5 flex flex-col justify-between border ${
+          t.featured ? 'border-violet-400/40' : 'border-white/10'
+        }">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 text-zinc-300 border border-white/10">${t.cat}</span>
+              ${t.featured ? '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-400/30">FEATURED</span>' : ''}
+            </div>
+            <h3 class="text-base font-bold text-white">${t.name}</h3>
+            <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${t.desc}</p>
+          </div>
+          <a href="${t.url}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-between text-xs font-semibold text-zinc-200 hover:text-violet-300 pt-3 border-t border-white/10">
+            <span>Visit Tool</span>
+            <span>↗</span>
+          </a>
+        </div>`
+      )
+      .join('');
+  }
+
+  function setCategory(cat) {
+    activeCategory = cat;
+    renderAiDirectory();
+  }
+
+  // Checkout & Submission Modals
+  function openCheckoutModal(type, tier, toolPayload = null) {
+    pendingCheckout = { type, tier, toolPayload };
+    const modal = document.getElementById('checkoutModal');
+    const isFeatured = type === 'featured';
+
+    document.getElementById('checkoutTitle').textContent = isFeatured ? 'Feature AI Tool ($49)' : 'CreatorStack Pro Pass';
+    document.getElementById('checkoutSubtitle').textContent = isFeatured
+      ? 'Pin your AI tool as Featured in the CreatorStack.io directory.'
+      : 'Unlock extended Pro hooks and creator templates.';
+
+    const label = isFeatured ? 'Featured Listing ($49)' : tier === 'lifetime' ? 'Pro Pass — $49 Lifetime' : 'Pro Pass — $19 / Month';
+    const link = isFeatured ? config.featuredUrl : tier === 'lifetime' ? config.proLifetimeUrl : config.proMonthlyUrl;
+
+    document.getElementById('checkoutPlanLabel').textContent = label;
+    document.getElementById('checkoutLinkPreview').textContent = link;
+    document.getElementById('checkoutExternalBtn').href = link || '#pricing';
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeCheckoutModal() {
+    const modal = document.getElementById('checkoutModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function completeSimulatedOrder() {
+    if (pendingCheckout.type === 'featured' && pendingCheckout.toolPayload) {
+      const created = { ...pendingCheckout.toolPayload, id: Date.now(), featured: true };
+      tools.unshift(created);
+      localStorage.setItem(STORAGE_KEYS.TOOLS, JSON.stringify(tools));
+      renderAiDirectory();
+      renderAdminLists();
+      showToast(`${created.name} added as Featured ($49).`);
+    } else {
+      localStorage.setItem(STORAGE_KEYS.PRO_UNLOCKED, '1');
+      applyConfigToUi();
+      generateHooks();
+      showToast('CreatorStack Pro Pass unlocked!');
+    }
+    closeCheckoutModal();
+  }
+
+  function openSubmitModal() {
+    const m = document.getElementById('submitToolModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closeSubmitModal() {
+    const m = document.getElementById('submitToolModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  function handleToolSubmission(e) {
+    e.preventDefault();
+    const payload = {
+      name: document.getElementById('subToolName').value.trim(),
+      cat: document.getElementById('subToolCat').value.trim() || 'Video',
+      url: document.getElementById('subToolUrl').value.trim(),
+      desc: document.getElementById('subToolDesc').value.trim(),
+      submittedAt: new Date().toLocaleDateString()
+    };
+    submissions.unshift(payload);
+    localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+    renderAdminLists();
+    closeSubmitModal();
+    openCheckoutModal('featured', 'once', payload);
+  }
+
+  // Passcode-Protected Admin Panel
+  function getAdminPasscode() {
+    return localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || 'creator2026';
+  }
+
+  function isAdminSessionUnlocked() {
+    return sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'unlocked';
+  }
+
+  function syncAdminGateUi() {
+    const unlocked = isAdminSessionUnlocked();
+    document.getElementById('adminLockGate').classList.toggle('hidden', unlocked);
+    document.getElementById('adminWorkspace').classList.toggle('hidden', !unlocked);
+    const controls = document.getElementById('adminUnlockedControls');
+    controls.classList.toggle('hidden', !unlocked);
+    controls.classList.toggle('flex', unlocked);
+    const dot = document.getElementById('navAdminLockDot');
+    dot.className = unlocked ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+    if (unlocked) renderAdminLists();
+  }
+
+  function unlockAdminPanel(e) {
+    e.preventDefault();
+    const entered = document.getElementById('adminPasscodeInput').value;
+    const errEl = document.getElementById('adminLockError');
+    if (entered === getAdminPasscode()) {
+      sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'unlocked');
+      document.getElementById('adminPasscodeInput').value = '';
+      errEl.classList.add('hidden');
+      syncAdminGateUi();
+      showToast('Admin panel unlocked.');
+    } else {
+      errEl.textContent = 'Incorrect passcode. Try again.';
+      errEl.classList.remove('hidden');
+    }
+  }
+
+  function lockAdminPanel() {
+    sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+    syncAdminGateUi();
+    showToast('Admin panel locked.');
+  }
+
+  function openChangePasscodeModal() {
+    const m = document.getElementById('passcodeModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closeChangePasscodeModal() {
+    const m = document.getElementById('passcodeModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  function saveNewPasscode() {
+    const val = (document.getElementById('newPasscodeValue').value || '').trim();
+    if (val.length < 6) {
+      showToast('Passcode must be at least 6 characters.');
+      return;
+    }
+    localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, val);
+    document.getElementById('newPasscodeValue').value = '';
+    closeChangePasscodeModal();
+    showToast('Admin passcode updated.');
+  }
+
+  function adminAddTool() {
+    const name = document.getElementById('newToolName').value.trim();
+    const cat = document.getElementById('newToolCat').value.trim() || 'Video';
+    const url = document.getElementById('newToolUrl').value.trim() || 'https://example.com';
+    const desc = document.getElementById('newToolDesc').value.trim() || 'Curated creator AI tool.';
+    const featured = document.getElementById('newToolFeatured').checked;
+    if (!name) return showToast('Enter a tool name.');
+
+    tools.unshift({ id: Date.now(), name, cat, url, desc, featured });
+    localStorage.setItem(STORAGE_KEYS.TOOLS, JSON.stringify(tools));
+    document.getElementById('newToolName').value = '';
+    document.getElementById('newToolUrl').value = '';
+    document.getElementById('newToolDesc').value = '';
+    document.getElementById('newToolFeatured').checked = false;
+    renderAiDirectory();
+    renderAdminLists();
+    showToast(`Added "${name}" to directory.`);
+  }
+
+  function toggleToolFeatured(id) {
+    tools = tools.map((t) => (t.id === id ? { ...t, featured: !t.featured } : t));
+    localStorage.setItem(STORAGE_KEYS.TOOLS, JSON.stringify(tools));
+    renderAiDirectory();
+    renderAdminLists();
+  }
+
+  function deleteToolItem(id) {
+    tools = tools.filter((t) => t.id !== id);
+    localStorage.setItem(STORAGE_KEYS.TOOLS, JSON.stringify(tools));
+    renderAiDirectory();
+    renderAdminLists();
+  }
+
+  function adminSaveConfig() {
+    config = {
+      proMonthlyUrl: document.getElementById('cfgProMonthly').value.trim() || DEFAULT_CONFIG.proMonthlyUrl,
+      proLifetimeUrl: document.getElementById('cfgProLifetime').value.trim() || DEFAULT_CONFIG.proLifetimeUrl,
+      featuredUrl: document.getElementById('cfgFeaturedUrl').value.trim() || DEFAULT_CONFIG.featuredUrl,
+      announcement: document.getElementById('cfgAnnouncement').value.trim() || DEFAULT_CONFIG.announcement
+    };
+    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+    applyConfigToUi();
+    showToast('Saved checkout links & banner.');
+  }
+
+  function adminResetAll() {
+    tools = [...DEFAULT_TOOLS];
+    config = { ...DEFAULT_CONFIG };
+    submissions = [];
+    localStorage.setItem(STORAGE_KEYS.TOOLS, JSON.stringify(tools));
+    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+    localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+    applyConfigToUi();
+    renderAiDirectory();
+    renderAdminLists();
+    showToast('Reset directory & config to defaults.');
+  }
+
+  function renderAdminLists() {
+    document.getElementById('adminToolCount').textContent = tools.length;
+    document.getElementById('adminSubmissionsList').innerHTML = submissions.length
+      ? submissions
+          .map(
+            (s) => `<div class="p-2.5 rounded-xl bg-zinc-900/90 border border-white/10">
+              <div class="font-semibold text-white">${s.name} <span class="text-violet-300 font-mono">(${s.cat})</span></div>
+              <div class="text-zinc-400 truncate">${s.url}</div>
+            </div>`
+          )
+          .join('')
+      : '<div class="text-zinc-500">No submissions yet.</div>';
+
+    document.getElementById('adminToolsManagerList').innerHTML = tools
+      .map(
+        (t) => `<div class="p-3 rounded-xl bg-zinc-950/80 border border-white/10 flex items-center justify-between gap-2">
+          <div class="truncate">
+            <div class="font-semibold text-white truncate">${t.name}</div>
+            <div class="text-[11px] text-zinc-400">${t.cat} ${t.featured ? '• Featured' : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleToolFeatured(${t.id})" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-zinc-200 cursor-pointer">
+              ${t.featured ? 'Unfeature' : 'Feature'}
+            </button>
+            <button onclick="deleteToolItem(${t.id})" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 cursor-pointer">
+              Del
+            </button>
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+
+  // Init
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+  applyConfigToUi();
+  generateHooks();
+  calculateScriptTime();
+  analyzeCtrTitle();
+  updateThumbnailChecker();
+  buildSeoPack();
+  renderAiDirectory();
+  syncAdminGateUi();
+</script>
+</body>
+</html>
